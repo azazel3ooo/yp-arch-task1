@@ -1,0 +1,26 @@
+@startuml
+'!include C4_Component.puml
+
+'for remote rendering
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Device Service - C4 Component Diagram
+
+Container_Boundary(deviceService, "Device Service") {
+    Component(deviceHandler, "Device Handler", "Go", "Обработка HTTP-запросов: CRUD устройств и управление")
+    Component(deviceRepository, "Device Repository", "Go", "Доступ к данным устройств в БД")
+    Component(deviceModel, "Device Model", "Go", "Модели данных: Device, DeviceCreate, DeviceControl")
+    Component(kafkaConsumer, "Kafka Consumer", "Go", "Подписка на события: telemetry.received")
+}
+
+ContainerDb(deviceDb, "Device DB", "PostgreSQL", "Таблицы: devices, users, user_devices")
+ContainerQueue(kafka, "Kafka", "Apache Kafka", "Брокер сообщений")
+System_Ext(heatingDevice, "Устройства отопления", "Физические устройства")
+
+Rel(deviceHandler, deviceRepository, "Вызывает")
+Rel(deviceHandler, deviceModel, "Использует")
+Rel(kafkaConsumer, kafka, "Читает события", "Kafka protocol")
+Rel(deviceRepository, deviceDb, "SQL-запросы", "sqlx")
+Rel(deviceHandler, heatingDevice, "Отправляет команды управления", "HTTP")
+
+@enduml

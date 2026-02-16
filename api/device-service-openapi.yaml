@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Device Service API
+  description: Микросервис управления устройствами умного дома
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8083/api/v1
+
+paths:
+  /devices:
+    get:
+      summary: Получить все устройства
+      operationId: getAllDevices
+      responses:
+        '200':
+          description: Список устройств
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+    post:
+      summary: Создать устройство
+      operationId: createDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceCreate'
+      responses:
+        '201':
+          description: Устройство создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          description: Некорректный запрос
+
+  /devices/{id}:
+    get:
+      summary: Получить устройство по ID
+      operationId: getDeviceById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Данные устройства
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Устройство не найдено
+    delete:
+      summary: Удалить устройство
+      operationId: deleteDevice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Устройство удалено
+        '404':
+          description: Устройство не найдено
+
+  /devices/{id}/control:
+    patch:
+      summary: Управление устройством (вкл/выкл)
+      operationId: controlDevice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceControl'
+      responses:
+        '200':
+          description: Команда выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Устройство не найдено
+
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [heating, ventilation, lighting]
+        location:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        is_on:
+          type: boolean
+        last_updated:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    DeviceCreate:
+      type: object
+      required: [name, type, location]
+      properties:
+        name:
+          type: string
+          example: "Living Room Heater"
+        type:
+          type: string
+          enum: [heating, ventilation, lighting]
+          example: "heating"
+        location:
+          type: string
+          example: "Living Room"
+
+    DeviceControl:
+      type: object
+      required: [is_on]
+      properties:
+        is_on:
+          type: boolean
+          example: true

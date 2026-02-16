@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info:
+  title: Telemetry Service API
+  description: Микросервис сбора и хранения телеметрии с датчиков
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8082/api/v1
+
+paths:
+  /telemetry:
+    post:
+      summary: Записать показание телеметрии
+      operationId: createTelemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryCreate'
+      responses:
+        '201':
+          description: Показание записано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Telemetry'
+        '400':
+          description: Некорректный запрос
+
+  /telemetry/{sensorId}:
+    get:
+      summary: Получить телеметрию по ID датчика
+      operationId: getTelemetryBySensorId
+      parameters:
+        - name: sensorId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: from
+          in: query
+          description: Начало периода (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Конец периода (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          description: Лимит записей
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Список показаний телеметрии
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Telemetry'
+
+  /telemetry/{sensorId}/latest:
+    get:
+      summary: Получить последнее показание датчика
+      operationId: getLatestTelemetry
+      parameters:
+        - name: sensorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Последнее показание
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Telemetry'
+        '404':
+          description: Данные не найдены
+
+components:
+  schemas:
+    Telemetry:
+      type: object
+      properties:
+        id:
+          type: integer
+        sensor_id:
+          type: integer
+        value:
+          type: number
+          format: float
+        unit:
+          type: string
+        recorded_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    TelemetryCreate:
+      type: object
+      required: [sensor_id, value]
+      properties:
+        sensor_id:
+          type: integer
+          example: 1
+        value:
+          type: number
+          format: float
+          example: 22.5
+        unit:
+          type: string
+          example: "°C"

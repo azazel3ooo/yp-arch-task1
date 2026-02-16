@@ -1,0 +1,29 @@
+@startuml
+'!include C4_Component.puml
+
+'for remote rendering
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Telemetry Service - C4 Component Diagram
+
+Container_Boundary(telemetryService, "Telemetry Service") {
+    Component(telemetryHandler, "Telemetry Handler", "Go", "Обработка HTTP-запросов: получение и запись телеметрии")
+    Component(telemetryRepository, "Telemetry Repository", "Go", "Доступ к данным телеметрии в БД")
+    Component(temperatureClient, "Temperature Client", "Go", "HTTP-клиент к внешнему API датчиков температуры")
+    Component(kafkaConsumer, "Kafka Consumer", "Go", "Подписка на события: sensor.created")
+    Component(kafkaProducer, "Kafka Producer", "Go", "Публикация событий: telemetry.received")
+}
+
+ContainerDb(telemetryDb, "Telemetry DB", "PostgreSQL", "Таблица telemetry")
+ContainerQueue(kafka, "Kafka", "Apache Kafka", "Брокер сообщений")
+System_Ext(tempSensor, "Датчики температуры", "Внешние датчики")
+
+Rel(telemetryHandler, telemetryRepository, "Вызывает")
+Rel(telemetryHandler, temperatureClient, "Запрашивает температуру")
+Rel(telemetryHandler, kafkaProducer, "Публикует события")
+Rel(kafkaConsumer, kafka, "Читает события", "Kafka protocol")
+Rel(kafkaProducer, kafka, "Отправляет сообщения", "Kafka protocol")
+Rel(telemetryRepository, telemetryDb, "SQL-запросы", "pgx")
+Rel(temperatureClient, tempSensor, "HTTP-запрос температуры", "HTTP/JSON")
+
+@enduml

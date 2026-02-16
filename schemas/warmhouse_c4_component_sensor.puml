@@ -1,0 +1,25 @@
+@startuml
+'!include C4_Component.puml
+
+'for remote rendering
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Sensor Service - C4 Component Diagram
+
+Container_Boundary(sensorService, "Sensor Service") {
+    Component(sensorHandler, "Sensor Handler", "Go", "Обработка HTTP-запросов: CRUD датчиков")
+    Component(sensorRepository, "Sensor Repository", "Go", "Доступ к данным датчиков в БД")
+    Component(sensorModel, "Sensor Model", "Go", "Модели данных: Sensor, SensorCreate, SensorUpdate")
+    Component(kafkaProducer, "Kafka Producer", "Go", "Публикация событий: sensor.created, sensor.updated, sensor.deleted")
+}
+
+ContainerDb(sensorDb, "Sensor DB", "PostgreSQL", "Таблица sensors")
+ContainerQueue(kafka, "Kafka", "Apache Kafka", "Брокер сообщений")
+
+Rel(sensorHandler, sensorRepository, "Вызывает")
+Rel(sensorHandler, sensorModel, "Использует")
+Rel(sensorHandler, kafkaProducer, "Публикует события")
+Rel(sensorRepository, sensorDb, "SQL-запросы", "pgx")
+Rel(kafkaProducer, kafka, "Отправляет сообщения", "Kafka protocol")
+
+@enduml

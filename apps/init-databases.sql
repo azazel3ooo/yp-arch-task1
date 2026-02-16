@@ -1,0 +1,2 @@
+CREATE DATABASE telemetrydb;
+CREATE DATABASE devicedb;

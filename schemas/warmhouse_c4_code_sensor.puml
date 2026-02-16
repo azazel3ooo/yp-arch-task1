@@ -1,0 +1,76 @@
+@startuml
+title Sensor Service - Code Diagram (Class)
+
+skinparam classAttributeIconSize 0
+
+package "handlers" {
+    class SensorHandler {
+        -repo: SensorRepository
+        -producer: KafkaProducer
+        +GetAllSensors(ctx: Context)
+        +GetSensorByID(ctx: Context)
+        +CreateSensor(ctx: Context)
+        +UpdateSensor(ctx: Context)
+        +DeleteSensor(ctx: Context)
+        +UpdateSensorValue(ctx: Context)
+    }
+}
+
+package "models" {
+    class Sensor {
+        +ID: int
+        +Name: string
+        +Type: SensorType
+        +Location: string
+        +Value: float64
+        +Unit: string
+        +Status: string
+        +LastUpdated: time.Time
+        +CreatedAt: time.Time
+    }
+
+    class SensorCreate {
+        +Name: string
+        +Type: SensorType
+        +Location: string
+        +Unit: string
+    }
+
+    class SensorUpdate {
+        +Name: string
+        +Type: SensorType
+        +Location: string
+        +Value: *float64
+        +Unit: string
+        +Status: string
+    }
+}
+
+package "repository" {
+    interface SensorRepository {
+        +GetAll(): []Sensor
+        +GetByID(id: int): Sensor
+        +Create(s: SensorCreate): Sensor
+        +Update(id: int, s: SensorUpdate): Sensor
+        +Delete(id: int): error
+    }
+
+    class PostgresSensorRepository {
+        -db: *pgxpool.Pool
+    }
+}
+
+package "events" {
+    interface KafkaProducer {
+        +Publish(topic: string, event: Event): error
+    }
+}
+
+SensorHandler --> SensorRepository : uses
+SensorHandler --> KafkaProducer : publishes events
+PostgresSensorRepository ..|> SensorRepository
+SensorHandler --> Sensor : returns
+SensorHandler --> SensorCreate : accepts
+SensorHandler --> SensorUpdate : accepts
+
+@enduml

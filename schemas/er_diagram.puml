@@ -1,0 +1,61 @@
+@startuml
+title Warmhouse System - ER Diagram
+
+skinparam linetype ortho
+
+entity "sensors" as sensors {
+  *id : SERIAL <<PK>>
+  --
+  *name : VARCHAR(100)
+  *type : VARCHAR(50)
+  *location : VARCHAR(100)
+  value : FLOAT
+  unit : VARCHAR(20)
+  *status : VARCHAR(20)
+  *last_updated : TIMESTAMPTZ
+  *created_at : TIMESTAMPTZ
+}
+
+entity "telemetry" as telemetry {
+  *id : SERIAL <<PK>>
+  --
+  *sensor_id : INT <<FK>>
+  *value : FLOAT
+  unit : VARCHAR(20)
+  *recorded_at : TIMESTAMPTZ
+  *created_at : TIMESTAMPTZ
+}
+
+entity "devices" as devices {
+  *id : SERIAL <<PK>>
+  --
+  *name : VARCHAR(100)
+  *type : VARCHAR(50)
+  *location : VARCHAR(100)
+  *status : VARCHAR(20)
+  *is_on : BOOLEAN
+  *last_updated : TIMESTAMPTZ
+  *created_at : TIMESTAMPTZ
+}
+
+entity "users" as users {
+  *id : SERIAL <<PK>>
+  --
+  *name : VARCHAR(100)
+  *email : VARCHAR(255)
+  *created_at : TIMESTAMPTZ
+}
+
+entity "user_devices" as user_devices {
+  *id : SERIAL <<PK>>
+  --
+  *user_id : INT <<FK>>
+  *device_id : INT <<FK>>
+  *assigned_at : TIMESTAMPTZ
+}
+
+sensors ||--o{ telemetry : "has many"
+users ||--o{ user_devices : "has many"
+devices ||--o{ user_devices : "has many"
+
+@enduml

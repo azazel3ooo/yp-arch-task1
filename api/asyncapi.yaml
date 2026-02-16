@@ -1,0 +1,104 @@
+asyncapi: 2.6.0
+info:
+  title: Warmhouse Async Events
+  version: 1.0.0
+  description: Асинхронные события между микросервисами через Apache Kafka
+
+servers:
+  production:
+    url: kafka:9092
+    protocol: kafka
+    description: Kafka broker
+
+channels:
+  sensor.created:
+    description: Событие создания нового датчика
+    publish:
+      operationId: onSensorCreated
+      summary: Sensor Service публикует при создании датчика
+      message:
+        $ref: '#/components/messages/SensorEvent'
+    subscribe:
+      operationId: handleSensorCreated
+      summary: Telemetry Service подписан для регистрации нового источника данных
+
+  sensor.updated:
+    description: Событие обновления датчика
+    publish:
+      operationId: onSensorUpdated
+      summary: Sensor Service публикует при обновлении датчика
+      message:
+        $ref: '#/components/messages/SensorEvent'
+
+  sensor.deleted:
+    description: Событие удаления датчика
+    publish:
+      operationId: onSensorDeleted
+      summary: Sensor Service публикует при удалении датчика
+      message:
+        $ref: '#/components/messages/SensorDeletedEvent'
+
+  telemetry.received:
+    description: Событие получения новых данных телеметрии
+    publish:
+      operationId: onTelemetryReceived
+      summary: Telemetry Service публикует при получении показаний
+      message:
+        $ref: '#/components/messages/TelemetryEvent'
+    subscribe:
+      operationId: handleTelemetryReceived
+      summary: Device Service подписан для автоматического управления устройствами
+
+components:
+  messages:
+    SensorEvent:
+      payload:
+        type: object
+        properties:
+          event_type:
+            type: string
+            enum: [sensor.created, sensor.updated]
+          sensor_id:
+            type: integer
+          name:
+            type: string
+          type:
+            type: string
+          location:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+
+    SensorDeletedEvent:
+      payload:
+        type: object
+        properties:
+          event_type:
+            type: string
+            enum: [sensor.deleted]
+          sensor_id:
+            type: integer
+          timestamp:
+            type: string
+            format: date-time
+
+    TelemetryEvent:
+      payload:
+        type: object
+        properties:
+          event_type:
+            type: string
+            enum: [telemetry.received]
+          sensor_id:
+            type: integer
+          value:
+            type: number
+            format: float
+          unit:
+            type: string
+          location:
+            type: string
+          timestamp:
+            type: string
+            format: date-time

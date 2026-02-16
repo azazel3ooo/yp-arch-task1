@@ -1,0 +1,45 @@
+@startuml
+'!include C4_Container.puml
+
+'for remote rendering
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Warmhouse System - C4 Container Diagram
+
+Person(user, "Пользователь", "Управляет отоплением и мониторит температуру")
+
+System_Boundary(warmhouse, "Warmhouse System") {
+    Container(apiGateway, "API Gateway", "Go", "Точка входа, маршрутизация запросов к микросервисам")
+
+    Container(sensorService, "Sensor Service", "Go", "CRUD операции над датчиками")
+    Container(telemetryService, "Telemetry Service", "Go", "Сбор и хранение телеметрии с датчиков")
+    Container(deviceService, "Device Service", "Go", "Управление устройствами умного дома")
+
+    ContainerDb(sensorDb, "Sensor DB", "PostgreSQL", "Хранение датчиков")
+    ContainerDb(telemetryDb, "Telemetry DB", "PostgreSQL", "История показаний")
+    ContainerDb(deviceDb, "Device DB", "PostgreSQL", "Устройства и пользователи")
+
+    ContainerQueue(kafka, "Message Broker", "Apache Kafka", "Асинхронный обмен событиями между сервисами")
+}
+
+System_Ext(tempSensor, "Датчики температуры", "Физические датчики в помещениях")
+System_Ext(heatingDevice, "Устройства отопления", "Физические устройства")
+
+Rel(user, apiGateway, "Использует API", "HTTPS/JSON")
+
+Rel(apiGateway, sensorService, "CRUD датчиков", "HTTP/JSON")
+Rel(apiGateway, telemetryService, "Запрос телеметрии", "HTTP/JSON")
+Rel(apiGateway, deviceService, "Управление устройствами", "HTTP/JSON")
+
+Rel(sensorService, sensorDb, "R/W", "SQL")
+Rel(telemetryService, telemetryDb, "R/W", "SQL")
+Rel(deviceService, deviceDb, "R/W", "SQL")
+
+Rel(sensorService, kafka, "Pub: sensor.created, sensor.updated", "Kafka")
+Rel(telemetryService, kafka, "Sub: sensor.created; Pub: telemetry.received", "Kafka")
+Rel(deviceService, kafka, "Sub: telemetry.received", "Kafka")
+
+Rel(telemetryService, tempSensor, "Получает показания", "HTTP")
+Rel(deviceService, heatingDevice, "Отправляет команды", "HTTP")
+
+@enduml

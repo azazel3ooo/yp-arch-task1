@@ -1,0 +1,20 @@
+@startuml
+'!include C4_Context.puml
+
+'for remote rendering
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Warmhouse System - C4 Context Diagram
+
+Person(user, "Пользователь", "Управляет отоплением и мониторит температуру в доме")
+
+System(WarmhouseSystem, "Warmhouse System", "Система управления датчиками, устройствами и температурой в умном доме")
+
+System_Ext(tempSensor, "Датчики температуры", "Физические датчики температуры в помещениях дома")
+System_Ext(heatingDevice, "Устройства отопления", "Физические устройства управления отоплением")
+
+Rel(user, WarmhouseSystem, "Управляет устройствами, просматривает температуру", "HTTPS")
+Rel(WarmhouseSystem, tempSensor, "Получает показания температуры", "HTTP")
+Rel(WarmhouseSystem, heatingDevice, "Отправляет команды управления", "HTTP")
+
+@enduml
